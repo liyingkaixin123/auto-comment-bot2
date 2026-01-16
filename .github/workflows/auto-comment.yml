@@ -1,0 +1,33 @@
+name: Auto Comment and Close
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  issues: write
+
+jobs:
+  comment_and_close:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comment and close on feedback/suggestion labels
+        uses: actions/github-script@v6
+        with:
+          script: |
+            const label = context.payload.label.name;
+            const issue_number = context.payload.issue.number;
+            if (label === 'feedback' || label === 'suggestion') {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number,
+                body: 'Thank you for your contribution!'
+              });
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number,
+                state: 'closed'
+              });
+            }
